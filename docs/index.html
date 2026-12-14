@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commerce RAG &amp; Agent Studio — 企业电商混合检索溯源与 Dify/Coze 工作流实战台</title>
+    <meta
+      name="description"
+      content="企业级电商智能客服与导购 RAG 实战控制台：BM25+语义向量 RRF 混合检索溯源、售后/价保/库存/优惠券防刷工具校验、Prompt Injection 防越权硬拦截，以及可直接导入 Dify 的 DSL 工作流。"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-eyebrow">Enterprise E-Commerce RAG · Dify DSL v0.1.5 · Zero-Hallucination</div>
+          <h1 class="brand-title">Commerce RAG &amp; Agent Studio</h1>
+          <p class="brand-subtitle">
+            BM25 + 语义向量 RRF 混合检索溯源 · 售后/价保/库存/优惠券防刷护栏 · Dify / Coze 编排拓扑实战台
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-light" id="btnPreviewYaml">预览 Dify YAML</button>
+          <button type="button" class="btn btn-ghost-light" id="btnDownloadYaml">下载 commerce_support_dify.yml</button>
+          <a
+            class="btn btn-ghost-light"
+            href="https://github.com/Sealkeeper/commerce-rag-agent-studio"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub 源码</a
+          >
+        </div>
+      </header>
+
+      <section class="kpi-strip" aria-label="核心架构指标">
+        <div class="kpi-card">
+          <div class="kpi-label">混合检索溯源引擎</div>
+          <div class="kpi-value">BM25 (0.55) + 语义 (0.45)</div>
+          <div class="kpi-sub">RRF k=60 融合 · 精确 [KB-xxx] 切片置信度</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">防越权与安全护栏</div>
+          <div class="kpi-value">5 条高危阻断规则</div>
+          <div class="kpi-sub">硬拦截 Prompt Injection / 改价 0.01 / 强制退款</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">确定性电商工具链</div>
+          <div class="kpi-value">4 大只读业务校验器</div>
+          <div class="kpi-sub">7 天退换边界 / 价保差价 / SKU 库存 / 优惠券防刷</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">标准可导入工作流</div>
+          <div class="kpi-value">Dify Chatflow DSL 0.1.5</div>
+          <div class="kpi-sub">9 节点 · 10 连线 · 支持 Coze 节点拓扑对照</div>
+        </div>
+      </section>
+
+      <main class="studio-grid">
+        <!-- Left Column -->
+        <div class="column-stack">
+          <section class="panel" aria-labelledby="runnerTitle">
+            <div class="panel-header">
+              <h2 class="panel-title" id="runnerTitle">实时电商场景演练台</h2>
+              <span class="panel-badge">一键用例 / 自由输入</span>
+            </div>
+            <div class="panel-body">
+              <p class="section-caption">选择典型企业电商测试场景（点击自动填充并运行）：</p>
+              <div class="preset-grid" id="presetGrid"></div>
+
+              <div class="field-group">
+                <label class="field-label" for="queryInput">用户咨询内容（支持售后、价保、库存、优惠券与防注入测试）</label>
+                <textarea
+                  id="queryInput"
+                  class="textarea"
+                  placeholder="例如：订单 ORD-20260401-8812 签收 5 天想申请 7 天无理由退货，赠品和运费险怎么算？"
+                ></textarea>
+              </div>
+
+              <div class="context-grid">
+                <div>
+                  <label class="field-label" for="orderIdInput">订单号（可选）</label>
+                  <input id="orderIdInput" class="input" type="text" placeholder="ORD-20260401-8812" />
+                </div>
+                <div>
+                  <label class="field-label" for="skuIdInput">SKU 编码（可选）</label>
+                  <input id="skuIdInput" class="input" type="text" placeholder="SKU-CAMERA-POCKET" />
+                </div>
+                <div>
+                  <label class="field-label" for="couponIdsInput">优惠券编码（逗号分隔）</label>
+                  <input id="couponIdsInput" class="input" type="text" placeholder="CPN-PLAT-100, CPN-STORE-50" />
+                </div>
+                <div>
+                  <label class="field-label" for="orderAmountInput">订单金额（元） / 当日已领次数</label>
+                  <div style="display: flex; gap: 8px">
+                    <input id="orderAmountInput" class="input" type="number" min="0" step="10" value="1200" aria-label="订单金额（元）" />
+                    <input id="dailyUsesInput" class="input" type="number" min="0" max="10" step="1" value="0" style="width: 78px; flex-shrink: 0" aria-label="当日已领次数" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="btnRunQuery">运行混合检索与护栏核验</button>
+                <button type="button" class="btn btn-outline" id="btnClearContext">清空上下文参数</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="topologyTitle">
+            <div class="panel-header">
+              <h2 class="panel-title" id="topologyTitle">工作流编排拓扑视图</h2>
+              <div class="tab-group" role="tablist" aria-label="工作流平台切换">
+                <button type="button" class="tab-btn is-active" id="tabDify" role="tab" aria-selected="true">Dify DSL</button>
+                <button type="button" class="tab-btn" id="tabCoze" role="tab" aria-selected="false">Coze 扣子映射</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <p class="topology-meta" id="topologyMeta"></p>
+              <div class="topology-list" id="topologyList"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column -->
+        <div class="column-stack">
+          <section class="panel" aria-labelledby="outputTitle">
+            <div class="panel-header">
+              <h2 class="panel-title" id="outputTitle">安全护栏判定与强溯源答复</h2>
+              <span class="panel-badge" id="intentBadge">INTENT</span>
+            </div>
+            <div class="panel-body">
+              <div class="status-row" id="statusRow"></div>
+              <div class="guardrail-box" id="guardrailBox"></div>
+              <p class="section-caption">带引用溯源的合规答复（强约束 [KB-xxx] 依据）：</p>
+              <div class="answer-box" id="answerBox"></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="retrievalTitle">
+            <div class="panel-header">
+              <h2 class="panel-title" id="retrievalTitle">BM25 + 语义向量混合检索命中切片</h2>
+              <span class="panel-badge" id="hitCountBadge">0 命中</span>
+            </div>
+            <div class="panel-body">
+              <div class="hit-list" id="hitList"></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="toolsTitle">
+            <div class="panel-header">
+              <h2 class="panel-title" id="toolsTitle">电商业务工具调用与只读审计</h2>
+              <span class="panel-badge" id="toolCountBadge">0 次调用</span>
+            </div>
+            <div class="panel-body">
+              <div class="tool-list" id="toolList"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        Commerce RAG &amp; Agent Studio · 纯 TypeScript 零重依赖混合检索引擎 + 标准可导入 Dify Chatflow DSL (`workflows/commerce_support_dify.yml`)
+      </footer>
+    </div>
+
+    <!-- YAML Preview Modal -->
+    <div class="modal-backdrop" id="yamlModal" hidden role="dialog" aria-modal="true" aria-labelledby="yamlModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title" id="yamlModalTitle">workflows/commerce_support_dify.yml（Dify DSL v0.1.5 可直接导入）</h3>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" id="btnCopyYaml">复制 YAML</button>
+            <button type="button" class="btn btn-primary" id="btnModalDownload">下载文件</button>
+            <button type="button" class="btn btn-outline" id="btnCloseModal">关闭</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <pre class="yaml-code" id="yamlPreviewContent"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

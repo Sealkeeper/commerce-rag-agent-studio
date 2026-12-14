@@ -1,0 +1,40 @@
+{
+  "name": "commerce-rag-agent-studio",
+  "version": "1.0.0",
+  "description": "Enterprise E-Commerce Hybrid RAG Attribution Engine, Anti-Privilege Guardrails & Dify/Coze Workflow Studio",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "demo": "npm run build && node dist/src/cli.js"
+  },
+  "keywords": [
+    "rag",
+    "bm25",
+    "rrf",
+    "dify",
+    "coze",
+    "ecommerce",
+    "ai-agent",
+    "guardrails",
+    "typescript"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "yaml": "^2.7.0"
+  }
+}
